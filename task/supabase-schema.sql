@@ -9,6 +9,7 @@ CREATE TABLE projects (
   status_payment TEXT NOT NULL DEFAULT 'Not Paid',
   drive_link TEXT,
   is_complete BOOLEAN DEFAULT FALSE,
+  completion_image TEXT,
   uploaded_files JSONB DEFAULT '[]',
   notes TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),

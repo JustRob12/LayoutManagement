@@ -21,6 +21,8 @@ export default function ProjectDetails() {
     status_payment: '',
     is_complete: false
   })
+  const [completionImage, setCompletionImage] = useState(null)
+  const [uploadingImage, setUploadingImage] = useState(false)
 
   useEffect(() => {
     fetchProject()
@@ -70,20 +72,51 @@ export default function ProjectDetails() {
 
   const handleQuickStatusUpdate = async () => {
     setSaving(true)
+    setUploadingImage(true)
+    
     try {
+      let completionImageUrl = null
+      
+      // Upload completion image if provided and project is being marked as complete
+      if (completionImage && quickStatus.is_complete) {
+        const fileExt = completionImage.name.split('.').pop()
+        const fileName = `completion-${params.id}-${Date.now()}.${fileExt}`
+        const filePath = `project-files/${fileName}`
+
+        const { error: uploadError } = await supabase.storage
+          .from('project-files')
+          .upload(filePath, completionImage)
+
+        if (uploadError) throw uploadError
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('project-files')
+          .getPublicUrl(filePath)
+
+        completionImageUrl = publicUrl
+      }
+
+      const updateData = {
+        ...quickStatus,
+        ...(completionImageUrl && { completion_image: completionImageUrl })
+      }
+
       const { error } = await supabase
         .from('projects')
-        .update(quickStatus)
+        .update(updateData)
         .eq('id', params.id)
 
       if (error) throw error
-      setProject({ ...project, ...quickStatus })
+      
+      setProject({ ...project, ...updateData })
       setShowQuickStatus(false)
+      setCompletionImage(null)
     } catch (error) {
       console.error('Error updating status:', error)
       alert('Error updating status. Please try again.')
     } finally {
       setSaving(false)
+      setUploadingImage(false)
     }
   }
 
@@ -227,13 +260,13 @@ export default function ProjectDetails() {
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-black mb-2">
                   Work Status
                 </label>
                 <select
                   value={quickStatus.status_work}
                   onChange={(e) => setQuickStatus({ ...quickStatus, status_work: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 >
                   {STATUS_WORK.map(status => (
                     <option key={status} value={status}>{status}</option>
@@ -242,13 +275,13 @@ export default function ProjectDetails() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-black mb-2">
                   Payment Status
                 </label>
                 <select
                   value={quickStatus.status_payment}
                   onChange={(e) => setQuickStatus({ ...quickStatus, status_payment: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 >
                   {STATUS_PAYMENT.map(status => (
                     <option key={status} value={status}>{status}</option>
@@ -263,8 +296,53 @@ export default function ProjectDetails() {
                   onChange={(e) => setQuickStatus({ ...quickStatus, is_complete: e.target.checked })}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                 />
-                <span className="ml-2 text-sm text-gray-600">Mark as complete</span>
+                <span className="ml-2 text-sm text-black">Mark as complete</span>
               </div>
+
+              {/* Completion Image Upload */}
+              {quickStatus.is_complete && (
+                <div>
+                  <label className="block text-sm font-medium text-black mb-2">
+                    Completion Image (Optional)
+                  </label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                    {completionImage ? (
+                      <div className="space-y-2">
+                        <img 
+                          src={URL.createObjectURL(completionImage)} 
+                          alt="Preview" 
+                          className="w-full h-32 object-cover rounded"
+                        />
+                        <p className="text-sm text-gray-600">{completionImage.name}</p>
+                        <button
+                          type="button"
+                          onClick={() => setCompletionImage(null)}
+                          className="text-red-600 hover:text-red-800 text-sm"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-gray-600 mb-2">Upload completion image</p>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => setCompletionImage(e.target.files[0])}
+                          className="hidden"
+                          id="completion-image"
+                        />
+                        <label
+                          htmlFor="completion-image"
+                          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer text-sm"
+                        >
+                          Choose Image
+                        </label>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end space-x-3 mt-6">
@@ -470,6 +548,29 @@ export default function ProjectDetails() {
               </div>
             )}
           </div>
+
+          {/* Completion Image */}
+          {project.completion_image && (
+            <div className="bg-white rounded-lg shadow-sm border p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">Completion Image</h2>
+              <div className="space-y-4">
+                <img 
+                  src={project.completion_image} 
+                  alt="Project completion" 
+                  className="w-full max-w-md h-auto rounded-lg shadow-sm"
+                />
+                <a
+                  href={project.completion_image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center text-blue-600 hover:text-blue-800"
+                >
+                  <Download className="w-4 h-4 mr-1" />
+                  View Full Size
+                </a>
+              </div>
+            </div>
+          )}
 
           {/* Files */}
           {project.uploaded_files && project.uploaded_files.length > 0 && (

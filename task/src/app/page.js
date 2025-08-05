@@ -63,8 +63,8 @@ export default function Dashboard() {
     }
   }
 
-  const StatCard = ({ title, value, icon: Icon, color }) => (
-    <div className="bg-white p-6 rounded-lg shadow-sm border">
+  const StatCard = ({ title, value, icon: Icon, color, href }) => (
+    <Link href={href} className="bg-white p-6 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer">
       <div className="flex items-center">
         <div className={`p-2 rounded-lg ${color}`}>
           <Icon className="w-6 h-6 text-white" />
@@ -74,7 +74,7 @@ export default function Dashboard() {
           <p className="text-2xl font-bold text-gray-900">{value}</p>
         </div>
       </div>
-    </div>
+    </Link>
   )
 
   if (loading) {
@@ -93,30 +93,27 @@ export default function Dashboard() {
       </div>
 
       {/* Statistics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard
           title="Total Projects"
           value={stats.total}
           icon={BarChart3}
           color="bg-blue-500"
+          href="/clients"
         />
         <StatCard
           title="Ongoing"
           value={stats.ongoing}
           icon={Clock}
           color="bg-yellow-500"
-        />
-        <StatCard
-          title="Complete"
-          value={stats.complete}
-          icon={CheckCircle}
-          color="bg-green-500"
+          href="/clients?statusWork=Ongoing"
         />
         <StatCard
           title="Needs Attention"
           value={stats.stuck + stats.needsRevision}
           icon={AlertCircle}
           color="bg-red-500"
+          href="/clients?needsAttention=true"
         />
       </div>
 
@@ -127,18 +124,21 @@ export default function Dashboard() {
           value={stats.paid}
           icon={DollarSign}
           color="bg-green-500"
+          href="/clients?statusPayment=Paid"
         />
         <StatCard
           title="Not Paid"
           value={stats.notPaid}
           icon={DollarSign}
           color="bg-red-500"
+          href="/clients?statusPayment=Not Paid"
         />
         <StatCard
           title="Partial"
           value={stats.partial}
           icon={DollarSign}
           color="bg-yellow-500"
+          href="/clients?statusPayment=Partial"
         />
       </div>
 

@@ -149,6 +149,24 @@ export default function CalendarView() {
     return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
   }
 
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ]
+
+  const getCurrentYear = () => {
+    return new Date().getFullYear()
+  }
+
+  const getYearRange = () => {
+    const currentYear = getCurrentYear()
+    const years = []
+    for (let i = currentYear - 5; i <= currentYear + 5; i++) {
+      years.push(i)
+    }
+    return years
+  }
+
   const goToPreviousMonth = () => {
     setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))
   }
@@ -160,6 +178,14 @@ export default function CalendarView() {
   const goToToday = () => {
     setCurrentDate(new Date())
     setSelectedDate(new Date())
+  }
+
+  const handleMonthChange = (monthIndex) => {
+    setCurrentDate(new Date(currentDate.getFullYear(), monthIndex, 1))
+  }
+
+  const handleYearChange = (year) => {
+    setCurrentDate(new Date(year, currentDate.getMonth(), 1))
   }
 
   const getSelectedDateProjects = () => {
@@ -195,9 +221,30 @@ export default function CalendarView() {
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
-                <h2 className="text-xl font-semibold text-gray-900">
-                  {getMonthName(currentDate)}
-                </h2>
+                
+                {/* Month and Year Selectors */}
+                <div className="flex items-center space-x-2">
+                  <select
+                    value={currentDate.getMonth()}
+                    onChange={(e) => handleMonthChange(parseInt(e.target.value))}
+                    className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black bg-white"
+                  >
+                    {months.map((month, index) => (
+                      <option key={month} value={index}>{month}</option>
+                    ))}
+                  </select>
+                  
+                  <select
+                    value={currentDate.getFullYear()}
+                    onChange={(e) => handleYearChange(parseInt(e.target.value))}
+                    className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black bg-white"
+                  >
+                    {getYearRange().map(year => (
+                      <option key={year} value={year}>{year}</option>
+                    ))}
+                  </select>
+                </div>
+                
                 <button
                   onClick={goToNextMonth}
                   className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"

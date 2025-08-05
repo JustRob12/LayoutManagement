@@ -1,12 +1,14 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Search, Filter, Eye, Edit, Calendar } from 'lucide-react'
 import Link from 'next/link'
 import { DESIGN_TYPES, STATUS_WORK, STATUS_PAYMENT } from '@/types'
 
 export default function ClientList() {
+  const searchParams = useSearchParams()
   const [projects, setProjects] = useState([])
   const [filteredProjects, setFilteredProjects] = useState([])
   const [loading, setLoading] = useState(true)
@@ -24,6 +26,24 @@ export default function ClientList() {
   useEffect(() => {
     fetchProjects()
   }, [])
+
+  useEffect(() => {
+    // Handle URL parameters for filtering
+    const statusWork = searchParams.get('statusWork')
+    const statusPayment = searchParams.get('statusPayment')
+    const isComplete = searchParams.get('isComplete')
+    const needsAttention = searchParams.get('needsAttention')
+    
+    if (statusWork || statusPayment || isComplete || needsAttention) {
+      setFilters(prev => ({
+        ...prev,
+        ...(statusWork && { statusWork }),
+        ...(statusPayment && { statusPayment }),
+        ...(isComplete && { isComplete }),
+        ...(needsAttention && { needsAttention })
+      }))
+    }
+  }, [searchParams])
 
   useEffect(() => {
     applyFilters()
@@ -61,9 +81,16 @@ export default function ClientList() {
       filtered = filtered.filter(project => project.design_type === filters.designType)
     }
 
-    // Status work filter
+    // Status work filter - handle special case for "Needs Attention"
     if (filters.statusWork) {
       filtered = filtered.filter(project => project.status_work === filters.statusWork)
+    }
+
+    // Handle "Needs Attention" filter (includes both Stuck and Needs Revision)
+    if (filters.needsAttention) {
+      filtered = filtered.filter(project => 
+        project.status_work === 'Stuck' || project.status_work === 'Needs Revision'
+      )
     }
 
     // Status payment filter
@@ -133,13 +160,13 @@ export default function ClientList() {
           <div className="lg:col-span-2">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <input
-                type="text"
-                placeholder="Search projects..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
+                             <input
+                 type="text"
+                 placeholder="Search projects..."
+                 value={searchTerm}
+                 onChange={(e) => setSearchTerm(e.target.value)}
+                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+               />
             </div>
           </div>
 
@@ -148,7 +175,7 @@ export default function ClientList() {
             <select
               value={filters.designType}
               onChange={(e) => setFilters({ ...filters, designType: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
             >
               <option value="">All Types</option>
               {DESIGN_TYPES.map(type => (
@@ -162,7 +189,7 @@ export default function ClientList() {
             <select
               value={filters.statusWork}
               onChange={(e) => setFilters({ ...filters, statusWork: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
             >
               <option value="">All Status</option>
               {STATUS_WORK.map(status => (
@@ -176,7 +203,7 @@ export default function ClientList() {
             <select
               value={filters.statusPayment}
               onChange={(e) => setFilters({ ...filters, statusPayment: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
             >
               <option value="">All Payments</option>
               {STATUS_PAYMENT.map(status => (
@@ -190,7 +217,7 @@ export default function ClientList() {
             <select
               value={filters.isComplete}
               onChange={(e) => setFilters({ ...filters, isComplete: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
             >
               <option value="">All</option>
               <option value="true">Complete</option>

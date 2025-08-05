@@ -18,7 +18,8 @@ const projectSchema = z.object({
   status_work: z.string().min(1, 'Work status is required'),
   status_payment: z.string().min(1, 'Payment status is required'),
   drive_link: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
-  notes: z.string().optional()
+  notes: z.string().optional(),
+  completion_image: z.string().optional()
 })
 
 export default function EditProject() {
@@ -62,9 +63,10 @@ export default function EditProject() {
       setValue('inspiration_link', data.inspiration_link || '')
       setValue('deadline', data.deadline)
       setValue('status_work', data.status_work)
-      setValue('status_payment', data.status_payment)
-      setValue('drive_link', data.drive_link || '')
-      setValue('notes', data.notes || '')
+             setValue('status_payment', data.status_payment)
+       setValue('drive_link', data.drive_link || '')
+       setValue('notes', data.notes || '')
+       setValue('completion_image', data.completion_image || '')
     } catch (error) {
       console.error('Error fetching project:', error)
     } finally {
@@ -187,7 +189,7 @@ export default function EditProject() {
               <input
                 type="text"
                 {...register('client_name')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 placeholder="Enter client name"
               />
               {errors.client_name && (
@@ -202,7 +204,7 @@ export default function EditProject() {
               </label>
               <select
                 {...register('design_type')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
               >
                 {DESIGN_TYPES.map(type => (
                   <option key={type} value={type}>{type}</option>
@@ -221,7 +223,7 @@ export default function EditProject() {
               <input
                 type="date"
                 {...register('deadline')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
               />
               {errors.deadline && (
                 <p className="text-red-600 text-sm mt-1">{errors.deadline.message}</p>
@@ -235,7 +237,7 @@ export default function EditProject() {
               </label>
               <select
                 {...register('status_work')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
               >
                 {STATUS_WORK.map(status => (
                   <option key={status} value={status}>{status}</option>
@@ -253,7 +255,7 @@ export default function EditProject() {
               </label>
               <select
                 {...register('status_payment')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
               >
                 {STATUS_PAYMENT.map(status => (
                   <option key={status} value={status}>{status}</option>
@@ -264,18 +266,34 @@ export default function EditProject() {
               )}
             </div>
 
-            {/* Complete Status */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Complete
-              </label>
-              <input
-                type="checkbox"
-                {...register('is_complete')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <span className="ml-2 text-sm text-gray-600">Mark as complete</span>
-            </div>
+                         {/* Complete Status */}
+             <div>
+               <label className="block text-sm font-medium text-gray-700 mb-2">
+                 Complete
+               </label>
+               <input
+                 type="checkbox"
+                 {...register('is_complete')}
+                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+               />
+               <span className="ml-2 text-sm text-gray-600">Mark as complete</span>
+             </div>
+
+             {/* Completion Image */}
+             <div>
+               <label className="block text-sm font-medium text-gray-700 mb-2">
+                 Completion Image URL (Optional)
+               </label>
+               <input
+                 type="url"
+                 {...register('completion_image')}
+                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                 placeholder="https://example.com/completion-image.jpg"
+               />
+               {errors.completion_image && (
+                 <p className="text-red-600 text-sm mt-1">{errors.completion_image.message}</p>
+               )}
+             </div>
           </div>
 
           {/* Inspiration Link */}
@@ -286,7 +304,7 @@ export default function EditProject() {
             <input
               type="url"
               {...register('inspiration_link')}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
               placeholder="https://example.com/inspiration (optional)"
             />
             {errors.inspiration_link && (
@@ -302,7 +320,7 @@ export default function EditProject() {
             <input
               type="url"
               {...register('drive_link')}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
               placeholder="https://drive.google.com/... (optional)"
             />
             {errors.drive_link && (
@@ -318,7 +336,7 @@ export default function EditProject() {
             <textarea
               {...register('notes')}
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
               placeholder="Additional notes about the project... (optional)"
             />
           </div>
